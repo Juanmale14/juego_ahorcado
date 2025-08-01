@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animal Hangman - Aprende Animales en Inglés</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            max-width: 800px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            color: #ff6b6b;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .subtitle {
+            color: #4ecdc4;
+            font-size: 1.2em;
+            margin-bottom: 30px;
+        }
+
+        .game-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 30px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .hangman-drawing {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .gallows {
+            width: 200px;
+            height: 250px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .word-display {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .word-letters {
+            font-size: 3em;
+            font-weight: bold;
+            color: #ff6b6b;
+            letter-spacing: 10px;
+            margin: 20px 0;
+            min-height: 80px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .letter-input {
+            margin: 20px 0;
+        }
+
+        .letter-input input {
+            font-size: 2em;
+            padding: 10px 20px;
+            border: 3px solid #4ecdc4;
+            border-radius: 15px;
+            text-align: center;
+            width: 80px;
+            text-transform: uppercase;
+            font-family: inherit;
+        }
+
+        .letter-input input:focus {
+            outline: none;
+            border-color: #ff6b6b;
+            box-shadow: 0 0 10px rgba(255, 107, 107, 0.3);
+        }
+
+        .guess-btn {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            border-radius: 25px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+            margin-left: 10px;
+            transition: transform 0.2s;
+        }
+
+        .guess-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .guess-btn:active {
+            transform: scale(0.95);
+        }
+
+        .used-letters {
+            margin: 20px 0;
+        }
+
+        .used-letters h3 {
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .letters-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            justify-content: center;
+        }
+
+        .used-letter {
+            background: #ff6b6b;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .correct-letter {
+            background: #4ecdc4;
+        }
+
+        .message {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin: 20px 0;
+            min-height: 40px;
+        }
+
+        .win-message {
+            color: #4ecdc4;
+        }
+
+        .lose-message {
+            color: #ff6b6b;
+        }
+
+        .new-game-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a52);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            border-radius: 25px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+
+        .new-game-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .hint {
+            background: #fff3cd;
+            border: 2px solid #ffeaa7;
+            border-radius: 15px;
+            padding: 15px;
+            margin: 20px 0;
+            font-size: 1.1em;
+            color: #856404;
+        }
+
+        .score {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        .score-item {
+            background: #f8f9fa;
+            padding: 10px 20px;
+            border-radius: 15px;
+            border: 2px solid #dee2e6;
+        }
+
+        .wins {
+            color: #4ecdc4;
+        }
+
+        .losses {
+            color: #ff6b6b;
+        }
+
+        /* Hangman drawing styles */
+        .hangman-part {
+            position: absolute;
+            stroke: #333;
+            stroke-width: 3;
+            fill: none;
+        }
+
+        @media (max-width: 768px) {
+            .game-area {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .word-letters {
+                font-size: 2em;
+                letter-spacing: 5px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+<style type="text/css">
+.grande { font-size: 60px; }
+</style>
+<script>
+// Escribir aqui el código Javascript
+</script>
+</head>
+<body>
+    <div class="container">
+        <h1>🐾 Animal Hangman 🐾</h1>
+        <p class="subtitle">¡Aprende nombres de animales en inglés!</p>
+        
+        <div class="score">
+            <div class="score-item wins">Ganadas: <span id="wins">0</span></div>
+            <div class="score-item losses">Perdidas: <span id="losses">0</span></div>
+        </div>
+
+        <div class="game-area">
+            <div class="hangman-drawing">
+                <svg class="gallows" viewBox="0 0 200 250">
+                    <!-- Base -->
+                    <line x1="10" y1="230" x2="150" y2="230" class="hangman-part" style="display: block;"></line>
+                    <!-- Pole -->
+                    <line x1="30" y1="230" x2="30" y2="20" class="hangman-part" style="display: block;"></line>
+                    <!-- Top -->
+                    <line x1="30" y1="20" x2="120" y2="20" class="hangman-part" style="display: block;"></line>
+                    <!-- Noose -->
+                    <line x1="120" y1="20" x2="120" y2="50" class="hangman-part" style="display: block;"></line>
+                    
+                    <!-- Head -->
+                    <circle cx="120" cy="70" r="20" id="head" class="hangman-part" style="display: none;"></circle>
+                    <!-- Body -->
+                    <line x1="120" y1="90" x2="120" y2="170" id="body" class="hangman-part" style="display: none;"></line>
+                    <!-- Left arm -->
+                    <line x1="120" y1="120" x2="90" y2="140" id="leftArm" class="hangman-part" style="display: none;"></line>
+                    <!-- Right arm -->
+                    <line x1="120" y1="120" x2="150" y2="140" id="rightArm" class="hangman-part" style="display: none;"></line>
+                    <!-- Left leg -->
+                    <line x1="120" y1="170" x2="90" y2="200" id="leftLeg" class="hangman-part" style="display: none;"></line>
+                    <!-- Right leg -->
+                    <line x1="120" y1="170" x2="150" y2="200" id="rightLeg" class="hangman-part" style="display: none;"></line>
+                </svg>
+            </div>
+
+            <div class="word-display">
+                <div class="word-letters" id="wordDisplay">_ _ _ _</div>
+                <div class="hint" id="hint">🐠 Animal que vive en el agua</div>
+                <div class="letter-input">
+                    <input type="text" id="letterInput" maxlength="1" placeholder="?">
+                    <button class="guess-btn" onclick="guessLetter()">Adivinar</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="used-letters">
+            <h3>Letras usadas:</h3>
+            <div class="letters-grid" id="usedLetters"></div>
+        </div>
+
+        <div class="message" id="message"></div>
+        <button class="new-game-btn" onclick="newGame()">Nuevo Juego</button>
+    </div>
+
+    <script>
+        // Lista de animales con sus pistas en español
+        const animals = [
+            { word: 'CAT', hint: '🐱 Un animal doméstico que dice "meow"' },
+            { word: 'DOG', hint: '🐶 El mejor amigo del hombre' },
+            { word: 'BIRD', hint: '🐦 Animal que vuela y tiene plumas' },
+            { word: 'FISH', hint: '🐠 Animal que vive en el agua' },
+            { word: 'LION', hint: '🦁 El rey de la selva' },
+            { word: 'BEAR', hint: '🐻 Animal grande que hiberna en invierno' },
+            { word: 'FROG', hint: '🐸 Animal verde que salta y dice "croak"' },
+            { word: 'DUCK', hint: '🦆 Ave que nada y dice "quack"' },
+            { word: 'PIG', hint: '🐷 Animal de granja que dice "oink"' },
+            { word: 'COW', hint: '🐄 Animal que da leche' },
+            { word: 'HORSE', hint: '🐴 Animal que galopa' },
+            { word: 'SHEEP', hint: '🐑 Animal que da lana' },
+            { word: 'MOUSE', hint: '🐭 Animal pequeño que le gusta el queso' },
+            { word: 'RABBIT', hint: '🐰 Animal que salta y come zanahorias' },
+            { word: 'TIGER', hint: '🐅 Felino grande con rayas' },
+            { word: 'MONKEY', hint: '🐵 Animal que vive en los árboles' },
+            { word: 'SNAKE', hint: '🐍 Animal largo sin patas' },
+            { word: 'TURTLE', hint: '🐢 Animal lento con caparazón' }
+        ];
+
+        let currentAnimal;
+        let guessedWord;
+        let wrongGuesses;
+        let usedLetters;
+        let gameOver;
+        let wins = 0;
+        let losses = 0;
+
+        const hangmanParts = ['head', 'body', 'leftArm', 'rightArm', 'leftLeg', 'rightLeg'];
+
+        function newGame() {
+            // Seleccionar animal aleatorio
+            currentAnimal = animals[Math.floor(Math.random() * animals.length)];
+            guessedWord = Array(currentAnimal.word.length).fill('_');
+            wrongGuesses = 0;
+            usedLetters = [];
+            gameOver = false;
+
+            // Actualizar interfaz
+            updateDisplay();
+            document.getElementById('hint').textContent = currentAnimal.hint;
+            document.getElementById('message').textContent = '';
+            document.getElementById('usedLetters').innerHTML = '';
+            document.getElementById('letterInput').value = '';
+            document.getElementById('letterInput').disabled = false;
+
+            // Ocultar partes del ahorcado
+            hangmanParts.forEach(part => {
+                document.getElementById(part).style.display = 'none';
+            });
+        }
+
+        function updateDisplay() {
+            document.getElementById('wordDisplay').textContent = guessedWord.join(' ');
+        }
+
+        function guessLetter() {
+            if (gameOver) return;
+
+            const input = document.getElementById('letterInput');
+            const letter = input.value.toUpperCase();
+            
+            if (!letter || letter.length !== 1 || !/[A-Z]/.test(letter)) {
+                alert('Por favor, ingresa una letra válida');
+                return;
+            }
+
+            if (usedLetters.includes(letter)) {
+                alert('Ya usaste esa letra');
+                return;
+            }
+
+            usedLetters.push(letter);
+            input.value = '';
+
+            if (currentAnimal.word.includes(letter)) {
+                // Letra correcta
+                for (let i = 0; i < currentAnimal.word.length; i++) {
+                    if (currentAnimal.word[i] === letter) {
+                        guessedWord[i] = letter;
+                    }
+                }
+                addUsedLetter(letter, true);
+                
+                // Verificar si ganó
+                if (!guessedWord.includes('_')) {
+                    gameWon();
+                }
+            } else {
+                // Letra incorrecta
+                wrongGuesses++;
+                addUsedLetter(letter, false);
+                
+                // Mostrar parte del ahorcado
+                if (wrongGuesses <= hangmanParts.length) {
+                    document.getElementById(hangmanParts[wrongGuesses - 1]).style.display = 'block';
+                }
+                
+                // Verificar si perdió
+                if (wrongGuesses >= hangmanParts.length) {
+                    gameLost();
+                }
+            }
+
+            updateDisplay();
+        }
+
+        function addUsedLetter(letter, isCorrect) {
+            const usedLettersDiv = document.getElementById('usedLetters');
+            const letterSpan = document.createElement('span');
+            letterSpan.textContent = letter;
+            letterSpan.className = isCorrect ? 'used-letter correct-letter' : 'used-letter';
+            usedLettersDiv.appendChild(letterSpan);
+        }
+
+        function gameWon() {
+            gameOver = true;
+            wins++;
+            document.getElementById('wins').textContent = wins;
+            document.getElementById('message').innerHTML = 
+                `<div class="win-message">🎉 ¡Excelente! La palabra era "${currentAnimal.word}" 🎉</div>`;
+            document.getElementById('letterInput').disabled = true;
+        }
+
+        function gameLost() {
+            gameOver = true;
+            losses++;
+            document.getElementById('losses').textContent = losses;
+            document.getElementById('message').innerHTML = 
+                `<div class="lose-message">😔 ¡Perdiste! La palabra era "${currentAnimal.word}" 😔</div>`;
+            document.getElementById('letterInput').disabled = true;
+            
+            // Mostrar la palabra completa
+            guessedWord = currentAnimal.word.split('');
+            updateDisplay();
+        }
+
+        // Permitir presionar Enter para adivinar
+        document.getElementById('letterInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                guessLetter();
+            }
+        });
+
+        // Iniciar el primer juego
+        newGame();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9664c4f6c1a4cbbb',t:'MTc1MzcwOTgyNy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><iframe height="1" width="1" style="position: absolute; top: 0px; left: 0px; border: medium; visibility: hidden;"></iframe>
+
+
+</body></html>
