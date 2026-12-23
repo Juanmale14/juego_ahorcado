@@ -1,463 +1,542 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Animal Hangman - Aprende Animales en Inglés</title>
+    <title>Animal Hangman Pro — Aprende Vocabulario de Fauna en Inglés</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        :root {
+            --panel-bg: rgba(15, 23, 42, 0.84);
+            --border-subtle: rgba(148, 163, 184, 0.18);
         }
 
         body {
-            font-family: 'Comic Sans MS', cursive, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 15% 10%, #162b4d 0%, #091122 52%, #040711 100%);
+            color: #e2e8f0;
             min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 20px;
-            color: #333;
+            overflow-x: hidden;
         }
 
-        .container {
-            background: white;
-            border-radius: 20px;
-            padding: 30px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-            max-width: 800px;
-            width: 100%;
-            text-align: center;
+        .font-mono-code {
+            font-family: 'JetBrains Mono', monospace;
         }
 
-        h1 {
-            color: #ff6b6b;
-            font-size: 2.5em;
-            margin-bottom: 10px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        .glass-panel {
+            background: var(--panel-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-subtle);
         }
 
-        .subtitle {
-            color: #4ecdc4;
-            font-size: 1.2em;
-            margin-bottom: 30px;
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
         }
 
-        .game-area {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            gap: 30px;
-            margin-bottom: 30px;
-            flex-wrap: wrap;
+        .float-slow {
+            animation: floatSlow 3.8s ease-in-out infinite;
         }
 
-        .hangman-drawing {
-            flex: 1;
-            min-width: 200px;
+        @keyframes shakeWrong {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
         }
 
-        .gallows {
-            width: 200px;
-            height: 250px;
-            margin: 0 auto;
-            position: relative;
+        .shake {
+            animation: shakeWrong 0.32s ease-in-out;
         }
 
-        .word-display {
-            flex: 1;
-            min-width: 300px;
+        .hangman-stroke {
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            transition: opacity 0.25s ease, stroke-dashoffset 0.45s ease;
         }
 
-        .word-letters {
-            font-size: 3em;
-            font-weight: bold;
-            color: #ff6b6b;
-            letter-spacing: 10px;
-            margin: 20px 0;
-            min-height: 80px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-
-        .letter-input {
-            margin: 20px 0;
-        }
-
-        .letter-input input {
-            font-size: 2em;
-            padding: 10px 20px;
-            border: 3px solid #4ecdc4;
-            border-radius: 15px;
-            text-align: center;
-            width: 80px;
-            text-transform: uppercase;
-            font-family: inherit;
-        }
-
-        .letter-input input:focus {
-            outline: none;
-            border-color: #ff6b6b;
-            box-shadow: 0 0 10px rgba(255, 107, 107, 0.3);
-        }
-
-        .guess-btn {
-            background: linear-gradient(45deg, #4ecdc4, #44a08d);
-            color: white;
-            border: none;
-            padding: 15px 30px;
-            font-size: 1.2em;
-            border-radius: 25px;
-            cursor: pointer;
-            font-family: inherit;
-            font-weight: bold;
-            margin-left: 10px;
-            transition: transform 0.2s;
-        }
-
-        .guess-btn:hover {
-            transform: scale(1.05);
-        }
-
-        .guess-btn:active {
-            transform: scale(0.95);
-        }
-
-        .used-letters {
-            margin: 20px 0;
-        }
-
-        .used-letters h3 {
-            color: #666;
-            margin-bottom: 10px;
-        }
-
-        .letters-grid {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 5px;
-            justify-content: center;
-        }
-
-        .used-letter {
-            background: #ff6b6b;
-            color: white;
-            padding: 5px 10px;
-            border-radius: 10px;
-            font-weight: bold;
-        }
-
-        .correct-letter {
-            background: #4ecdc4;
-        }
-
-        .message {
-            font-size: 1.5em;
-            font-weight: bold;
-            margin: 20px 0;
-            min-height: 40px;
-        }
-
-        .win-message {
-            color: #4ecdc4;
-        }
-
-        .lose-message {
-            color: #ff6b6b;
-        }
-
-        .new-game-btn {
-            background: linear-gradient(45deg, #ff6b6b, #ee5a52);
-            color: white;
-            border: none;
-            padding: 15px 30px;
-            font-size: 1.2em;
-            border-radius: 25px;
-            cursor: pointer;
-            font-family: inherit;
-            font-weight: bold;
-            transition: transform 0.2s;
-        }
-
-        .new-game-btn:hover {
-            transform: scale(1.05);
-        }
-
-        .hint {
-            background: #fff3cd;
-            border: 2px solid #ffeaa7;
-            border-radius: 15px;
-            padding: 15px;
-            margin: 20px 0;
-            font-size: 1.1em;
-            color: #856404;
-        }
-
-        .score {
-            display: flex;
-            justify-content: space-around;
-            margin: 20px 0;
-            font-size: 1.2em;
-            font-weight: bold;
-        }
-
-        .score-item {
-            background: #f8f9fa;
-            padding: 10px 20px;
-            border-radius: 15px;
-            border: 2px solid #dee2e6;
-        }
-
-        .wins {
-            color: #4ecdc4;
-        }
-
-        .losses {
-            color: #ff6b6b;
-        }
-
-        /* Hangman drawing styles */
-        .hangman-part {
-            position: absolute;
-            stroke: #333;
-            stroke-width: 3;
-            fill: none;
-        }
-
-        @media (max-width: 768px) {
-            .game-area {
-                flex-direction: column;
-                align-items: center;
-            }
-            
-            .word-letters {
-                font-size: 2em;
-                letter-spacing: 5px;
-            }
-            
-            h1 {
-                font-size: 2em;
-            }
-        }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); }
+        ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.5); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.7); }
     </style>
-<style type="text/css">
-.grande { font-size: 60px; }
-</style>
-<script>
-// Escribir aqui el código Javascript
-</script>
 </head>
-<body>
-    <div class="container">
-        <h1>🐾 Animal Hangman 🐾</h1>
-        <p class="subtitle">¡Aprende nombres de animales en inglés!</p>
-        
-        <div class="score">
-            <div class="score-item wins">Ganadas: <span id="wins">0</span></div>
-            <div class="score-item losses">Perdidas: <span id="losses">0</span></div>
-        </div>
-
-        <div class="game-area">
-            <div class="hangman-drawing">
-                <svg class="gallows" viewBox="0 0 200 250">
-                    <!-- Base -->
-                    <line x1="10" y1="230" x2="150" y2="230" class="hangman-part" style="display: block;"></line>
-                    <!-- Pole -->
-                    <line x1="30" y1="230" x2="30" y2="20" class="hangman-part" style="display: block;"></line>
-                    <!-- Top -->
-                    <line x1="30" y1="20" x2="120" y2="20" class="hangman-part" style="display: block;"></line>
-                    <!-- Noose -->
-                    <line x1="120" y1="20" x2="120" y2="50" class="hangman-part" style="display: block;"></line>
-                    
-                    <!-- Head -->
-                    <circle cx="120" cy="70" r="20" id="head" class="hangman-part" style="display: none;"></circle>
-                    <!-- Body -->
-                    <line x1="120" y1="90" x2="120" y2="170" id="body" class="hangman-part" style="display: none;"></line>
-                    <!-- Left arm -->
-                    <line x1="120" y1="120" x2="90" y2="140" id="leftArm" class="hangman-part" style="display: none;"></line>
-                    <!-- Right arm -->
-                    <line x1="120" y1="120" x2="150" y2="140" id="rightArm" class="hangman-part" style="display: none;"></line>
-                    <!-- Left leg -->
-                    <line x1="120" y1="170" x2="90" y2="200" id="leftLeg" class="hangman-part" style="display: none;"></line>
-                    <!-- Right leg -->
-                    <line x1="120" y1="170" x2="150" y2="200" id="rightLeg" class="hangman-part" style="display: none;"></line>
-                </svg>
-            </div>
-
-            <div class="word-display">
-                <div class="word-letters" id="wordDisplay">_ _ _ _</div>
-                <div class="hint" id="hint">🐠 Animal que vive en el agua</div>
-                <div class="letter-input">
-                    <input type="text" id="letterInput" maxlength="1" placeholder="?">
-                    <button class="guess-btn" onclick="guessLetter()">Adivinar</button>
+<body class="antialiased selection:bg-emerald-400/30 selection:text-emerald-100 flex flex-col">
+    <!-- Barra superior -->
+    <header class="sticky top-0 z-30 glass-panel border-b border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-400/25 to-sky-500/25 border border-emerald-300/35 flex items-center justify-center text-xl">
+                    🐾
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">Animal Hangman Pro</h1>
+                    <p class="text-xs text-slate-400">Ahorcado pedagógico · Fonética IPA, audio, hábitats y repaso</p>
                 </div>
             </div>
-        </div>
 
-        <div class="used-letters">
-            <h3>Letras usadas:</h3>
-            <div class="letters-grid" id="usedLetters"></div>
+            <nav class="flex items-center gap-1.5 bg-slate-900/90 p-1 rounded-xl border border-slate-800" aria-label="Secciones de la aplicación">
+                <button id="tab-play" onclick="switchTab('play')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-400 text-slate-950 transition">
+                    Jugar
+                </button>
+                <button id="tab-glossary" onclick="switchTab('glossary')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition">
+                    Glosario
+                </button>
+                <button id="tab-review" onclick="switchTab('review')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition">
+                    Repaso (<span id="review-badge">0</span>)
+                </button>
+            </nav>
         </div>
+    </header>
 
-        <div class="message" id="message"></div>
-        <button class="new-game-btn" onclick="newGame()">Nuevo Juego</button>
-    </div>
+    <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 sm:py-8 space-y-6 flex-grow">
+        <!-- VISTA 1: JUEGO -->
+        <section id="view-play" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Panel principal -->
+            <div class="lg:col-span-8 glass-panel rounded-3xl p-5 sm:p-7 shadow-2xl space-y-5">
+                <!-- Controles pedagógicos -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-800/80">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="habitat-select" onchange="startNewRound()" aria-label="Filtrar por hábitat"
+                            class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-200 focus:outline-none focus:border-emerald-400">
+                            <option value="all">Todos los hábitats (20)</option>
+                            <option value="domestic">Domésticos</option>
+                            <option value="farm">Granja</option>
+                            <option value="savanna">Sabana</option>
+                            <option value="forest">Bosque</option>
+                            <option value="aquatic">Acuáticos</option>
+                        </select>
+
+                        <select id="difficulty-select" onchange="startNewRound()" aria-label="Nivel de dificultad"
+                            class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-200 focus:outline-none focus:border-emerald-400">
+                            <option value="normal">Estándar (6 fallos)</option>
+                            <option value="guided">Guiado (8 fallos)</option>
+                            <option value="challenge">Reto (5 fallos)</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <button onclick="speakCurrentWord()" class="px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 text-sky-200 text-xs font-semibold transition">
+                            🔊 Pronunciar
+                        </button>
+                        <button onclick="startNewRound()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">
+                            Nueva palabra
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Marcadores -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                    <div class="p-3 rounded-2xl bg-slate-900/75 border border-slate-800">
+                        <p class="text-[11px] uppercase tracking-wider text-slate-400">Ganadas</p>
+                        <p id="stat-wins" class="text-lg font-bold text-emerald-400 mt-0.5">0</p>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-slate-900/75 border border-slate-800">
+                        <p class="text-[11px] uppercase tracking-wider text-slate-400">Perdidas</p>
+                        <p id="stat-losses" class="text-lg font-bold text-rose-400 mt-0.5">0</p>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-slate-900/75 border border-slate-800">
+                        <p class="text-[11px] uppercase tracking-wider text-slate-400">Racha</p>
+                        <p id="stat-streak" class="text-lg font-bold text-amber-300 mt-0.5">0 🔥</p>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-slate-900/75 border border-slate-800">
+                        <p class="text-[11px] uppercase tracking-wider text-slate-400">Vidas</p>
+                        <p id="stat-lives" class="text-lg font-bold text-sky-300 mt-0.5">6 / 6</p>
+                    </div>
+                </div>
+
+                <!-- Escenario del ahorcado y palabra -->
+                <div id="game-stage" class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center rounded-3xl bg-slate-950/75 border border-slate-800/90 p-5 sm:p-6">
+                    <!-- SVG del ahorcado -->
+                    <div class="md:col-span-5 flex flex-col items-center justify-center">
+                        <svg viewBox="0 0 220 250" class="w-full max-w-[220px] h-auto select-none" role="img" aria-label="Dibujo progresivo del ahorcado">
+                            <!-- Estructura -->
+                            <line x1="18" y1="228" x2="150" y2="228" stroke="#64748b" stroke-width="6" class="hangman-stroke" />
+                            <line x1="48" y1="228" x2="48" y2="24" stroke="#64748b" stroke-width="6" class="hangman-stroke" />
+                            <line x1="48" y1="24" x2="142" y2="24" stroke="#64748b" stroke-width="6" class="hangman-stroke" />
+                            <line x1="142" y1="24" x2="142" y2="54" stroke="#94a3b8" stroke-width="3.5" stroke-dasharray="4 3" class="hangman-stroke" />
+
+                            <!-- Partes progresivas (hasta 8 en modo guiado) -->
+                            <circle id="part-0" cx="142" cy="76" r="22" stroke="#fda4af" stroke-width="4" fill="rgba(244,63,94,0.12)" class="hangman-stroke opacity-0" />
+                            <line id="part-1" x1="142" y1="98" x2="142" y2="156" stroke="#fb7185" stroke-width="4" class="hangman-stroke opacity-0" />
+                            <line id="part-2" x1="142" y1="116" x2="112" y2="140" stroke="#f43f5e" stroke-width="4" class="hangman-stroke opacity-0" />
+                            <line id="part-3" x1="142" y1="116" x2="172" y2="140" stroke="#f43f5e" stroke-width="4" class="hangman-stroke opacity-0" />
+                            <line id="part-4" x1="142" y1="156" x2="116" y2="196" stroke="#e11d48" stroke-width="4" class="hangman-stroke opacity-0" />
+                            <line id="part-5" x1="142" y1="156" x2="168" y2="196" stroke="#e11d48" stroke-width="4" class="hangman-stroke opacity-0" />
+                            <!-- Detalles extra para modo guiado (8 intentos) -->
+                            <circle id="part-6" cx="135" cy="72" r="2.2" fill="#fecdd3" class="opacity-0 transition-opacity" />
+                            <circle id="part-7" cx="149" cy="72" r="2.2" fill="#fecdd3" class="opacity-0 transition-opacity" />
+                        </svg>
+                        <div class="mt-2 flex items-center gap-2 text-xs text-slate-400">
+                            <span id="habitat-pill" class="px-2.5 py-0.5 rounded-full bg-slate-900 border border-slate-700 text-slate-200">Sabana</span>
+                            <span id="ipa-pill" class="font-mono-code text-sky-300">/ˈlaɪ.ən/</span>
+                        </div>
+                    </div>
+
+                    <!-- Palabra y pistas -->
+                    <div class="md:col-span-7 text-center md:text-left space-y-4">
+                        <div class="flex items-center justify-center md:justify-start gap-3">
+                            <span id="animal-emoji" class="text-5xl float-slow select-none">🦁</span>
+                            <div>
+                                <p class="text-xs uppercase tracking-wider text-slate-400">Significado en español</p>
+                                <p id="spanish-meaning" class="text-lg font-bold text-white">León</p>
+                            </div>
+                        </div>
+
+                        <div id="word-slots" class="flex flex-wrap justify-center md:justify-start gap-2 py-2 min-h-[4rem]" aria-live="polite"></div>
+
+                        <!-- Pista escalonada -->
+                        <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-400/30 text-xs sm:text-sm text-amber-200 flex items-start justify-between gap-3">
+                            <p id="hint-text">🦁 El rey de la selva</p>
+                            <button id="btn-reveal-vowel" onclick="revealVowelHint()" class="shrink-0 px-2.5 py-1 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/40 text-amber-100 text-xs font-semibold transition">
+                                Revelar vocal
+                            </button>
+                        </div>
+
+                        <!-- Mensaje de estado -->
+                        <div id="status-banner" class="hidden rounded-2xl p-3.5 text-sm border"></div>
+                    </div>
+                </div>
+
+                <!-- Teclado interactivo QWERTY -->
+                <div id="keyboard-grid" class="space-y-2 pt-1" aria-label="Teclado de letras"></div>
+            </div>
+
+            <!-- Columna lateral: Contexto y guía -->
+            <aside class="lg:col-span-4 space-y-5">
+                <div class="glass-panel rounded-3xl p-5 space-y-3">
+                    <h3 class="text-sm font-bold text-white">Frase de ejemplo</h3>
+                    <p id="example-en" class="text-sm text-sky-200 font-medium italic"></p>
+                    <p id="example-es" class="text-xs text-slate-400"></p>
+                </div>
+
+                <div class="glass-panel rounded-3xl p-5 space-y-2.5 text-xs text-slate-300">
+                    <h3 class="text-sm font-bold text-white">Guía didáctica</h3>
+                    <p>• Puedes escribir letras directamente con el <strong>teclado físico</strong> o pulsar el teclado en pantalla.</p>
+                    <p>• El botón <strong>Revelar vocal</strong> descifra todas las vocales de la palabra (cuenta como 1 fallo para reforzar la estrategia).</p>
+                    <p>• Las palabras falladas se guardan automáticamente en <strong>Repaso</strong>.</p>
+                </div>
+            </aside>
+        </section>
+
+        <!-- VISTA 2: GLOSARIO -->
+        <section id="view-glossary" class="hidden glass-panel rounded-3xl p-6 sm:p-8 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-2xl font-bold text-white">Glosario de Fauna</h2>
+                    <p class="text-sm text-slate-400 mt-0.5">Consulta pronunciación, hábitat y ejemplos de los 20 animales.</p>
+                </div>
+                <input id="glossary-search" type="search" oninput="renderGlossary()" placeholder="Buscar en inglés o español..."
+                    class="px-4 py-2 rounded-xl bg-slate-950/80 border border-slate-700 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-400">
+            </div>
+            <div id="glossary-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+        </section>
+
+        <!-- VISTA 3: REPASO -->
+        <section id="view-review" class="hidden glass-panel rounded-3xl p-6 sm:p-8 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-2xl font-bold text-white">Cuaderno de Repaso</h2>
+                    <p class="text-sm text-slate-400 mt-0.5">Palabras falladas guardadas en tu navegador para practicarlas de nuevo.</p>
+                </div>
+                <button onclick="clearReview()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">
+                    Limpiar lista
+                </button>
+            </div>
+            <div id="review-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+        </section>
+    </main>
 
     <script>
-        // Lista de animales con sus pistas en español
-        const animals = [
-            { word: 'CAT', hint: '🐱 Un animal doméstico que dice "meow"' },
-            { word: 'DOG', hint: '🐶 El mejor amigo del hombre' },
-            { word: 'BIRD', hint: '🐦 Animal que vuela y tiene plumas' },
-            { word: 'FISH', hint: '🐠 Animal que vive en el agua' },
-            { word: 'LION', hint: '🦁 El rey de la selva' },
-            { word: 'BEAR', hint: '🐻 Animal grande que hiberna en invierno' },
-            { word: 'FROG', hint: '🐸 Animal verde que salta y dice "croak"' },
-            { word: 'DUCK', hint: '🦆 Ave que nada y dice "quack"' },
-            { word: 'PIG', hint: '🐷 Animal de granja que dice "oink"' },
-            { word: 'COW', hint: '🐄 Animal que da leche' },
-            { word: 'HORSE', hint: '🐴 Animal que galopa' },
-            { word: 'SHEEP', hint: '🐑 Animal que da lana' },
-            { word: 'MOUSE', hint: '🐭 Animal pequeño que le gusta el queso' },
-            { word: 'RABBIT', hint: '🐰 Animal que salta y come zanahorias' },
-            { word: 'TIGER', hint: '🐅 Felino grande con rayas' },
-            { word: 'MONKEY', hint: '🐵 Animal que vive en los árboles' },
-            { word: 'SNAKE', hint: '🐍 Animal largo sin patas' },
-            { word: 'TURTLE', hint: '🐢 Animal lento con caparazón' }
+        const ANIMALS = [
+            { word: "CAT", es: "Gato", ipa: "/kæt/", habitat: "domestic", habitatLabel: "Doméstico", emoji: "🐱", hint: "Un animal doméstico que dice «meow».", exEn: "The cat sleeps on the windowsill.", exEs: "El gato duerme en el alféizar." },
+            { word: "DOG", es: "Perro", ipa: "/dɒɡ/", habitat: "domestic", habitatLabel: "Doméstico", emoji: "🐶", hint: "Compañero fiel que ladra y mueve la cola.", exEn: "Our dog fetches the ball.", exEs: "Nuestro perro trae la pelota." },
+            { word: "RABBIT", es: "Conejo", ipa: "/ˈræb.ɪt/", habitat: "domestic", habitatLabel: "Doméstico", emoji: "🐰", hint: "Salta rápido, tiene orejas largas y come zanahorias.", exEn: "A white rabbit hopped across the lawn.", exEs: "Un conejo blanco saltó por el césped." },
+            { word: "BIRD", es: "Pájaro", ipa: "/bɜːd/", habitat: "forest", habitatLabel: "Bosque", emoji: "🐦", hint: "Vertebrado con plumas, pico y alas.", exEn: "Birds sing at sunrise.", exEs: "Los pájaros cantan al amanecer." },
+            { word: "FISH", es: "Pez", ipa: "/fɪʃ/", habitat: "aquatic", habitatLabel: "Acuático", emoji: "🐟", hint: "Respira por branquias y nada con aletas.", exEn: "Colorful fish swim in the reef.", exEs: "Peces de colores nadan en el arrecife." },
+            { word: "LION", es: "León", ipa: "/ˈlaɪ.ən/", habitat: "savanna", habitatLabel: "Sabana", emoji: "🦁", hint: "Gran felino de la sabana; el macho luce melena.", exEn: "The lion rests under the acacia.", exEs: "El león descansa bajo la acacia." },
+            { word: "BEAR", es: "Oso", ipa: "/beər/", habitat: "forest", habitatLabel: "Bosque", emoji: "🐻", hint: "Omnívoro robusto que puede hibernar en invierno.", exEn: "Bears forage for berries in late summer.", exEs: "Los osos buscan bayas a finales de verano." },
+            { word: "FROG", es: "Rana", ipa: "/frɒɡ/", habitat: "aquatic", habitatLabel: "Acuático", emoji: "🐸", hint: "Anfibio que salta y vive cerca del agua.", exEn: "A green frog sat on the lily pad.", exEs: "Una rana verde se posó en el nenúfar." },
+            { word: "DUCK", es: "Pato", ipa: "/dʌk/", habitat: "aquatic", habitatLabel: "Acuático", emoji: "🦆", hint: "Ave acuática de patas palmeadas.", exEn: "Ducks glide across the pond.", exEs: "Los patos se deslizan por el estanque." },
+            { word: "PIG", es: "Cerdo", ipa: "/pɪɡ/", habitat: "farm", habitatLabel: "Granja", emoji: "🐷", hint: "Mamífero de granja con hocico sensible.", exEn: "Pigs are intelligent animals.", exEs: "Los cerdos son animales inteligentes." },
+            { word: "COW", es: "Vaca", ipa: "/kaʊ/", habitat: "farm", habitatLabel: "Granja", emoji: "🐄", hint: "Rumia hierba en los pastos y produce leche.", exEn: "Cows graze in the green valley.", exEs: "Las vacas pastan en el valle verde." },
+            { word: "HORSE", es: "Caballo", ipa: "/hɔːs/", habitat: "farm", habitatLabel: "Granja", emoji: "🐴", hint: "Herbívoro veloz que galopa por llanuras.", exEn: "She rides a horse every weekend.", exEs: "Ella monta a caballo cada fin de semana." },
+            { word: "SHEEP", es: "Oveja", ipa: "/ʃiːp/", habitat: "farm", habitatLabel: "Granja", emoji: "🐑", hint: "Vive en rebaños y se aprovecha su lana.", exEn: "Sheep stay together in a flock.", exEs: "Las ovejas permanecen juntas en un rebaño." },
+            { word: "CHICKEN", es: "Gallina", ipa: "/ˈtʃɪk.ɪn/", habitat: "farm", habitatLabel: "Granja", emoji: "🐔", hint: "Ave doméstica criada por huevos y carne.", exEn: "The chicken laid a fresh egg.", exEs: "La gallina puso un huevo fresco." },
+            { word: "MOUSE", es: "Ratón", ipa: "/maʊs/", habitat: "domestic", habitatLabel: "Doméstico", emoji: "🐭", hint: "Pequeño roedor de cola larga.", exEn: "A tiny mouse hid behind the shelf.", exEs: "Un ratón diminuto se escondió tras el estante." },
+            { word: "TIGER", es: "Tigre", ipa: "/ˈtaɪ.ɡər/", habitat: "forest", habitatLabel: "Bosque", emoji: "🐯", hint: "Felino solitario con rayas oscuras.", exEn: "Tigers are powerful swimmers.", exEs: "Los tigres son nadadores potentes." },
+            { word: "MONKEY", es: "Mono", ipa: "/ˈmʌŋ.ki/", habitat: "forest", habitatLabel: "Bosque", emoji: "🐵", hint: "Primate ágil que trepa por las copas.", exEn: "The monkey peeled a banana.", exEs: "El mono peló un plátano." },
+            { word: "SNAKE", es: "Serpiente", ipa: "/sneɪk/", habitat: "savanna", habitatLabel: "Sabana", emoji: "🐍", hint: "Reptil alargado sin extremidades.", exEn: "The snake moved silently through the grass.", exEs: "La serpiente avanzó en silencio entre la hierba." },
+            { word: "TURTLE", es: "Tortuga", ipa: "/ˈtɜː.təl/", habitat: "aquatic", habitatLabel: "Acuático", emoji: "🐢", hint: "Reptil protegido por un caparazón óseo.", exEn: "Sea turtles travel thousands of kilometers.", exEs: "Las tortugas marinas recorren miles de kilómetros." },
+            { word: "ELEPHANT", es: "Elefante", ipa: "/ˈel.ɪ.fənt/", habitat: "savanna", habitatLabel: "Sabana", emoji: "🐘", hint: "El mayor mamífero terrestre, con trompa.", exEn: "Elephants communicate with low rumbles.", exEs: "Los elefantes se comunican con retumbos graves." }
         ];
 
-        let currentAnimal;
-        let guessedWord;
-        let wrongGuesses;
-        let usedLetters;
-        let gameOver;
+        const KEYBOARD_ROWS = [
+            ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],
+            ["A", "S", "D", "F", "G", "H", "J", "K", "L"],
+            ["Z", "X", "C", "V", "B", "N", "M"]
+        ];
+
+        const STORAGE_REVIEW = "animal_hangman_review_v1";
+        let reviewSet = new Set(JSON.parse(localStorage.getItem(STORAGE_REVIEW) || "[]"));
+
+        let currentAnimal = null;
+        let guessedLetters = new Set();
+        let wrongGuesses = 0;
+        let maxWrong = 6;
+        let roundOver = false;
+        let vowelHintUsed = false;
         let wins = 0;
         let losses = 0;
+        let streak = 0;
 
-        const hangmanParts = ['head', 'body', 'leftArm', 'rightArm', 'leftLeg', 'rightLeg'];
+        function saveReview() {
+            localStorage.setItem(STORAGE_REVIEW, JSON.stringify([...reviewSet]));
+            document.getElementById("review-badge").textContent = reviewSet.size;
+        }
 
-        function newGame() {
-            // Seleccionar animal aleatorio
-            currentAnimal = animals[Math.floor(Math.random() * animals.length)];
-            guessedWord = Array(currentAnimal.word.length).fill('_');
+        function getMaxWrongByDifficulty() {
+            const diff = document.getElementById("difficulty-select").value;
+            if (diff === "guided") return 8;
+            if (diff === "challenge") return 5;
+            return 6;
+        }
+
+        function startNewRound() {
+            const habitat = document.getElementById("habitat-select").value;
+            const pool = habitat === "all" ? ANIMALS : ANIMALS.filter(a => a.habitat === habitat);
+            currentAnimal = pool[Math.floor(Math.random() * pool.length)];
+
+            guessedLetters = new Set();
             wrongGuesses = 0;
-            usedLetters = [];
-            gameOver = false;
+            maxWrong = getMaxWrongByDifficulty();
+            roundOver = false;
+            vowelHintUsed = false;
 
-            // Actualizar interfaz
-            updateDisplay();
-            document.getElementById('hint').textContent = currentAnimal.hint;
-            document.getElementById('message').textContent = '';
-            document.getElementById('usedLetters').innerHTML = '';
-            document.getElementById('letterInput').value = '';
-            document.getElementById('letterInput').disabled = false;
+            document.getElementById("habitat-pill").textContent = currentAnimal.habitatLabel;
+            document.getElementById("ipa-pill").textContent = currentAnimal.ipa;
+            document.getElementById("animal-emoji").textContent = currentAnimal.emoji;
+            document.getElementById("spanish-meaning").textContent = currentAnimal.es;
+            document.getElementById("hint-text").textContent = currentAnimal.hint;
+            document.getElementById("example-en").textContent = `“${currentAnimal.exEn}”`;
+            document.getElementById("example-es").textContent = currentAnimal.exEs;
 
-            // Ocultar partes del ahorcado
-            hangmanParts.forEach(part => {
-                document.getElementById(part).style.display = 'none';
+            const banner = document.getElementById("status-banner");
+            banner.classList.add("hidden");
+            document.getElementById("btn-reveal-vowel").disabled = false;
+
+            updateHangmanDrawing();
+            updateStats();
+            renderWordSlots();
+            renderKeyboard();
+        }
+
+        function updateStats() {
+            document.getElementById("stat-wins").textContent = wins;
+            document.getElementById("stat-losses").textContent = losses;
+            document.getElementById("stat-streak").textContent = `${streak} 🔥`;
+            document.getElementById("stat-lives").textContent = `${Math.max(0, maxWrong - wrongGuesses)} / ${maxWrong}`;
+        }
+
+        function updateHangmanDrawing() {
+            // Escala el número de partes visibles según el nivel de dificultad
+            const visibleCount = Math.min(8, Math.round((wrongGuesses / maxWrong) * (maxWrong === 8 ? 8 : 6)));
+            for (let i = 0; i < 8; i++) {
+                const el = document.getElementById(`part-${i}`);
+                if (!el) continue;
+                const active = wrongGuesses > 0 && i < (maxWrong === 8 ? wrongGuesses : Math.min(6, wrongGuesses));
+                el.classList.toggle("opacity-0", !active);
+                el.classList.toggle("opacity-100", active);
+            }
+            void visibleCount;
+        }
+
+        function renderWordSlots() {
+            const container = document.getElementById("word-slots");
+            container.innerHTML = currentAnimal.word.split("").map(ch => {
+                const revealed = guessedLetters.has(ch) || roundOver;
+                const isMissed = roundOver && !guessedLetters.has(ch);
+                return `
+                    <span class="w-10 h-12 sm:w-12 sm:h-14 rounded-xl border-2 flex items-center justify-center font-mono-code text-xl sm:text-2xl font-bold transition ${
+                        isMissed
+                            ? "bg-rose-500/20 border-rose-400 text-rose-200"
+                            : revealed
+                                ? "bg-emerald-500/15 border-emerald-400/60 text-emerald-200"
+                                : "bg-slate-900 border-slate-700 text-transparent"
+                    }">
+                        ${ch}
+                    </span>
+                `;
+            }).join("");
+        }
+
+        function renderKeyboard() {
+            const grid = document.getElementById("keyboard-grid");
+            grid.innerHTML = KEYBOARD_ROWS.map(row => `
+                <div class="flex flex-wrap justify-center gap-1.5">
+                    ${row.map(letter => {
+                        const used = guessedLetters.has(letter);
+                        const hit = used && currentAnimal.word.includes(letter);
+                        let cls = "bg-slate-900 hover:bg-slate-800 border-slate-700 text-white";
+                        if (used && hit) cls = "bg-emerald-500/25 border-emerald-400 text-emerald-200";
+                        if (used && !hit) cls = "bg-rose-500/20 border-rose-500/50 text-rose-300 opacity-65";
+                        return `
+                            <button type="button" ${used || roundOver ? "disabled" : ""} onclick="guessLetter('${letter}')"
+                                class="w-9 h-11 sm:w-11 sm:h-12 rounded-xl border font-mono-code text-sm font-bold transition ${cls}">
+                                ${letter}
+                            </button>
+                        `;
+                    }).join("")}
+                </div>
+            `).join("");
+        }
+
+        function revealVowelHint() {
+            if (roundOver || vowelHintUsed) return;
+            vowelHintUsed = true;
+            document.getElementById("btn-reveal-vowel").disabled = true;
+
+            ["A", "E", "I", "O", "U"].forEach(v => {
+                if (currentAnimal.word.includes(v)) guessedLetters.add(v);
             });
+
+            wrongGuesses++;
+            checkRoundEnd();
+            updateHangmanDrawing();
+            updateStats();
+            renderWordSlots();
+            renderKeyboard();
         }
 
-        function updateDisplay() {
-            document.getElementById('wordDisplay').textContent = guessedWord.join(' ');
-        }
+        function guessLetter(letter) {
+            if (roundOver || guessedLetters.has(letter)) return;
+            guessedLetters.add(letter);
 
-        function guessLetter() {
-            if (gameOver) return;
-
-            const input = document.getElementById('letterInput');
-            const letter = input.value.toUpperCase();
-            
-            if (!letter || letter.length !== 1 || !/[A-Z]/.test(letter)) {
-                alert('Por favor, ingresa una letra válida');
-                return;
-            }
-
-            if (usedLetters.includes(letter)) {
-                alert('Ya usaste esa letra');
-                return;
-            }
-
-            usedLetters.push(letter);
-            input.value = '';
-
-            if (currentAnimal.word.includes(letter)) {
-                // Letra correcta
-                for (let i = 0; i < currentAnimal.word.length; i++) {
-                    if (currentAnimal.word[i] === letter) {
-                        guessedWord[i] = letter;
-                    }
-                }
-                addUsedLetter(letter, true);
-                
-                // Verificar si ganó
-                if (!guessedWord.includes('_')) {
-                    gameWon();
-                }
-            } else {
-                // Letra incorrecta
+            const stage = document.getElementById("game-stage");
+            if (!currentAnimal.word.includes(letter)) {
                 wrongGuesses++;
-                addUsedLetter(letter, false);
-                
-                // Mostrar parte del ahorcado
-                if (wrongGuesses <= hangmanParts.length) {
-                    document.getElementById(hangmanParts[wrongGuesses - 1]).style.display = 'block';
-                }
-                
-                // Verificar si perdió
-                if (wrongGuesses >= hangmanParts.length) {
-                    gameLost();
-                }
+                stage.classList.add("shake");
+                setTimeout(() => stage.classList.remove("shake"), 340);
             }
 
-            updateDisplay();
+            checkRoundEnd();
+            updateHangmanDrawing();
+            updateStats();
+            renderWordSlots();
+            renderKeyboard();
         }
 
-        function addUsedLetter(letter, isCorrect) {
-            const usedLettersDiv = document.getElementById('usedLetters');
-            const letterSpan = document.createElement('span');
-            letterSpan.textContent = letter;
-            letterSpan.className = isCorrect ? 'used-letter correct-letter' : 'used-letter';
-            usedLettersDiv.appendChild(letterSpan);
+        function checkRoundEnd() {
+            const allGuessed = currentAnimal.word.split("").every(ch => guessedLetters.has(ch));
+            const banner = document.getElementById("status-banner");
+
+            if (allGuessed) {
+                roundOver = true;
+                wins++;
+                streak++;
+                banner.className = "rounded-2xl p-3.5 text-sm border bg-emerald-500/15 border-emerald-400/40 text-emerald-200 flex flex-wrap items-center justify-between gap-2";
+                banner.innerHTML = `
+                    <span>🎉 <strong>¡Excelente!</strong> Has completado <strong>${currentAnimal.word}</strong> (${currentAnimal.es}).</span>
+                    <button onclick="startNewRound()" class="px-3.5 py-1.5 rounded-xl bg-emerald-400 text-slate-950 font-bold text-xs">Siguiente →</button>
+                `;
+                banner.classList.remove("hidden");
+                speakCurrentWord();
+            } else if (wrongGuesses >= maxWrong) {
+                roundOver = true;
+                losses++;
+                streak = 0;
+                reviewSet.add(currentAnimal.word);
+                saveReview();
+                banner.className = "rounded-2xl p-3.5 text-sm border bg-rose-500/15 border-rose-400/40 text-rose-200 flex flex-wrap items-center justify-between gap-2";
+                banner.innerHTML = `
+                    <span>📘 La palabra era <strong>${currentAnimal.word}</strong> (${currentAnimal.es}). Se añadió a <strong>Repaso</strong>.</span>
+                    <button onclick="startNewRound()" class="px-3.5 py-1.5 rounded-xl bg-sky-400 text-slate-950 font-bold text-xs">Intentar otra →</button>
+                `;
+                banner.classList.remove("hidden");
+            }
         }
 
-        function gameWon() {
-            gameOver = true;
-            wins++;
-            document.getElementById('wins').textContent = wins;
-            document.getElementById('message').innerHTML = 
-                `<div class="win-message">🎉 ¡Excelente! La palabra era "${currentAnimal.word}" 🎉</div>`;
-            document.getElementById('letterInput').disabled = true;
+        function speakWord(word) {
+            if (!("speechSynthesis" in window) || !word) return;
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(word.toLowerCase());
+            utter.lang = "en-US";
+            utter.rate = 0.92;
+            window.speechSynthesis.speak(utter);
         }
 
-        function gameLost() {
-            gameOver = true;
-            losses++;
-            document.getElementById('losses').textContent = losses;
-            document.getElementById('message').innerHTML = 
-                `<div class="lose-message">😔 ¡Perdiste! La palabra era "${currentAnimal.word}" 😔</div>`;
-            document.getElementById('letterInput').disabled = true;
-            
-            // Mostrar la palabra completa
-            guessedWord = currentAnimal.word.split('');
-            updateDisplay();
+        function speakCurrentWord() {
+            if (currentAnimal) speakWord(currentAnimal.word);
         }
 
-        // Permitir presionar Enter para adivinar
-        document.getElementById('letterInput').addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                guessLetter();
+        function renderGlossary() {
+            const q = (document.getElementById("glossary-search").value || "").trim().toLowerCase();
+            const items = ANIMALS.filter(a => !q || a.word.toLowerCase().includes(q) || a.es.toLowerCase().includes(q));
+            document.getElementById("glossary-grid").innerHTML = items.map(a => `
+                <article class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-3xl">${a.emoji}</span>
+                        <button onclick="speakWord('${a.word}')" class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/30 text-sky-200 text-xs font-semibold hover:bg-sky-500/25 transition">🔊</button>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-white">${a.word} <span class="text-xs font-mono-code text-sky-300">${a.ipa}</span></h3>
+                        <p class="text-xs text-slate-400">${a.es} · ${a.habitatLabel}</p>
+                    </div>
+                    <p class="text-xs text-slate-300 italic">“${a.exEn}”</p>
+                </article>
+            `).join("");
+        }
+
+        function renderReview() {
+            const items = ANIMALS.filter(a => reviewSet.has(a.word));
+            const container = document.getElementById("review-grid");
+            if (!items.length) {
+                container.innerHTML = `<p class="text-sm text-slate-400 col-span-full">Aún no tienes palabras pendientes de repaso.</p>`;
+                return;
+            }
+            container.innerHTML = items.map(a => `
+                <article class="p-4 rounded-2xl bg-slate-900/80 border border-rose-500/30 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-3xl">${a.emoji}</span>
+                        <button onclick="speakWord('${a.word}')" class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/30 text-sky-200 text-xs font-semibold">🔊</button>
+                    </div>
+                    <h3 class="font-bold text-white">${a.word} <span class="text-xs text-rose-300">(${a.es})</span></h3>
+                    <p class="text-xs text-slate-300">${a.hint}</p>
+                </article>
+            `).join("");
+        }
+
+        function clearReview() {
+            reviewSet.clear();
+            saveReview();
+            renderReview();
+        }
+
+        function switchTab(tab) {
+            ["play", "glossary", "review"].forEach(t => {
+                document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
+                const btn = document.getElementById(`tab-${t}`);
+                btn.className = t === tab
+                    ? "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-400 text-slate-950 transition"
+                    : "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition";
+            });
+            if (tab === "glossary") renderGlossary();
+            if (tab === "review") renderReview();
+        }
+
+        window.addEventListener("keydown", (e) => {
+            if (document.getElementById("view-play").classList.contains("hidden")) return;
+            const key = e.key.toUpperCase();
+            if (/^[A-Z]$/.test(key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                guessLetter(key);
             }
         });
 
-        // Iniciar el primer juego
-        newGame();
+        saveReview();
+        startNewRound();
     </script>
-<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9664c4f6c1a4cbbb',t:'MTc1MzcwOTgyNy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><iframe height="1" width="1" style="position: absolute; top: 0px; left: 0px; border: medium; visibility: hidden;"></iframe>
-
-
-</body></html>
+</body>
+</html>
